@@ -72,7 +72,8 @@ jobs:
         run: |
           Get-ChildItem app/dist/AgentTown-*-Setup.exe | ForEach-Object {
             $digest = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()
-            "$digest  $($_.Name)" | Set-Content -Encoding ascii ($_.FullName + '.sha256')
+            # A literal LF keeps the filename intact when checked by macOS shasum.
+            "$digest  $($_.Name)`n" | Set-Content -NoNewline -Encoding ascii ($_.FullName + '.sha256')
           }
       - uses: actions/upload-artifact@v7
         with:
