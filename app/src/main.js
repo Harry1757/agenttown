@@ -81,7 +81,7 @@ async function start() {
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false },
   });
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
-  win.webContents.on('will-navigate', (event, url) => { if (url !== `${URL}/`) event.preventDefault(); });
+  win.webContents.on('will-navigate', (event, url) => { if (url !== `${URL}/` && url !== `${URL}/?demo=1`) event.preventDefault(); });
   win.on('close', event => { if (!quitting) { event.preventDefault(); win.hide(); } });
   for (const event of ['hide', 'minimize']) win.on(event, () => win.webContents.send('town-visibility', false));
   for (const event of ['show', 'restore']) win.on(event, () => win.webContents.send('town-visibility', true));

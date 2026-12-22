@@ -270,3 +270,30 @@ body{grid-template-rows:76px minmax(0,1fr) auto}
  .motion-button{padding-inline:6px}
 }
 @media(max-width:620px){.shop-catalog .shop-categories{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.shop-categories button{min-height:32px;text-align:center}}
+
+/* The example controls take the place of account usage, never the map. */
+.map-empty p{max-width:calc(100% - 24px);word-break:keep-all}
+.map-empty small{display:block;font-size:11px}
+#demo-start,#demo-next{background:var(--sand);color:var(--pine);border:0;padding:11px 18px;font-size:13px;font-weight:700;white-space:nowrap}
+#demo-start{display:block;margin:14px auto 5px;pointer-events:auto;line-height:1.3}
+#demo-start:hover,#demo-next:hover{background:#f5dcae}
+#demo-exit{padding:9px 12px;color:var(--sand);border-color:#edc78580;font-size:12px;white-space:nowrap}
+.demo-mode .statusbar,.demo-mode #notification-toggle{display:none}
+.demo-mode .live{color:var(--sand)}
+.demo-mode .live-dot{background:var(--sand)}
+#demo-guide:not([hidden]){display:flex;align-items:center;justify-content:center;gap:36px;padding:16px 20px;background:var(--panel);border-top:1px solid var(--line);word-break:keep-all}
+#demo-stage{font-size:13px;color:var(--sand)}
+#demo-message{margin:5px 0 0;font-size:14px;line-height:1.45}
+@media(max-width:570px),(max-height:650px){
+  .map-empty p{padding:12px 16px;font-size:12px}
+  #demo-guide:not([hidden]){gap:12px;justify-content:space-between;padding:10px 14px}
+  #demo-next{font-size:12px;padding:12px 10px}
+  #demo-stage,#demo-message{font-size:12px}
+}
+@media(max-height:620px){
+  body:has(#map-empty:not([hidden])) #hint,
+  #map-stage:has(#map-empty:not([hidden])) .duel-mini-leaders{display:none}
+  .map-empty{padding-top:42px}
+  .map-empty p{padding:6px 14px;line-height:1.5}
+  #demo-start{margin:8px auto 4px}
+}

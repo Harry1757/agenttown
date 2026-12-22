@@ -1,9 +1,10 @@
 /* Local dungeon adventures. No Codex session records are modified. */
 (()=>{
 'use strict';
-const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback;}catch{return fallback;}};
-const save=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));}catch{}};
-const chronicle=typeof createTownChronicle==='function'?createTownChronicle(localStorage):null;
+const storage=()=>window.townDemoStorage||localStorage;
+const read=(key,fallback)=>{try{return JSON.parse(storage().getItem(key))??fallback;}catch{return fallback;}};
+const save=(key,value)=>{try{storage().setItem(key,JSON.stringify(value));}catch{}};
+const chronicle=typeof createTownChronicle==='function'?createTownChronicle(storage()):null;
 if(chronicle)chronicle.event=(type,action,stars=0)=>type==='treasure'?chronicle.treasure(action,stars):chronicle.raid(action);
 const saved=read('codextown.adventure',{}),records={};
 for(const [key,r] of Object.entries(saved&&typeof saved==='object'?saved:{}))if(r&&Number.isSafeInteger(r.kills)&&r.kills>=0){

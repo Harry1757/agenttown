@@ -1,8 +1,9 @@
 'use strict';
 (() => {
   const $ = id => document.getElementById(id);
-  const read = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
-  const save = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} };
+  const storage = () => window.townDemoStorage || localStorage;
+  const read = (key, fallback) => { try { return JSON.parse(storage().getItem(key)) ?? fallback; } catch { return fallback; } };
+  const save = (key, value) => { try { storage().setItem(key, JSON.stringify(value)); } catch {} };
   const savedFavorites = read('codextown.favorites', []);
   const favorites = new Set(Array.isArray(savedFavorites) ? savedFavorites : []);
   const storedDismissed = read('codextown.dismissed', {});
@@ -182,7 +183,8 @@
     $('close-detail').onclick=()=>{ui.selectedKey=null;setRoster(false);render();$(window.innerWidth<=1100?'mobile-roster':'task-search').focus({preventScroll:true});};
     $('back-to-list').onclick=()=>{ui.selectedKey=null;render();$('task-search').focus({preventScroll:true});};
     $('equipment-selected').onclick=()=>window.townAdventure?.openEquipment(ui.actorKey(row.key));
-    $('open-selected').onclick=()=>openTask(row);
+    if (demoMode) $('open-selected').remove();
+    else $('open-selected').onclick=()=>openTask(row);
     $('locate-selected').onclick=()=>{
       const a=avatars[ui.actorKey(row.key)];if (!a) return;
       if(a.role==='done' && ui.roomView!=='all'){ui.roomView='all';save('codextown.roomView','all');refit();render();}
@@ -211,14 +213,15 @@
         render();toast('삭제를 취소했어요. 곧 다시 나타납니다.');
       });
     };
-    el.append(remove);
+    if (!demoMode) el.append(remove);
     el.scrollTop=detailScroll;
     if(focusId) $(focusId)?.focus({preventScroll:true});
     lastDetailKey=row.key;lastDetail=signature;
   }
   async function openTask(row) {
-    if (window.codextown?.focusSession) {
-      const result=await window.codextown.focusSession([],row.title,row.entry,row.sid);
+    if (demoMode) return;
+    if (desktopAPI?.focusSession) {
+      const result=await desktopAPI.focusSession([],row.title,row.entry,row.sid);
       if (!result?.ok) toast(result?.reason||'Codex 앱을 열지 못했습니다');
     } else if (/^[a-f0-9-]{36}$/i.test(row.sid)) {
       window.location.href=`codex://threads/${row.sid}`;
@@ -270,22 +273,57 @@
   });
   let notificationsEnabled=true;
   function notificationState(enabled) {notificationsEnabled=enabled;$('notification-toggle').setAttribute('aria-pressed',String(enabled));$('notification-toggle').querySelector('span').textContent=enabled?'무음 배너':'알림 꺼짐';}
-  if(window.codextown?.getNotifications) window.codextown.getNotifications().then(notificationState);
+  if(desktopAPI?.getNotifications) desktopAPI.getNotifications().then(notificationState);
   else {$('notification-toggle').disabled=true;$('notification-toggle').title='데스크톱 앱에서 배너 알림을 사용할 수 있습니다';$('notification-test').disabled=true;}
-  $('notification-toggle').onclick=async()=>{try{notificationState(await window.codextown.setNotifications(!notificationsEnabled));}catch{toast('알림 설정을 저장하지 못했습니다');}};
-  $('notification-test').onclick=()=>window.codextown?.testNotification();
-  window.addEventListener('town:sessions',()=>{ui.connected=true;setConnection(true);render();});
+  $('notification-toggle').onclick=async()=>{try{notificationState(await desktopAPI.setNotifications(!notificationsEnabled));}catch{toast('알림 설정을 저장하지 못했습니다');}};
+  $('notification-test').onclick=()=>desktopAPI?.testNotification();
+  window.addEventListener('town:sessions',()=>{setConnection(true);render();});
   window.addEventListener('town:disconnected',()=>setConnection(false));
   window.addEventListener('town:usage',e=>{
     const usage=e.detail;
     $('usage-freshness').textContent=usage.stale?'이전 기록 표시 중':usage.at?'최근 확인 '+new Date(usage.at).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false}):'사용량 확인 중';
   });
-  function setConnection(connected) {ui.connected=connected;$('connection-state').classList.toggle('offline',!connected);$('connection-state').querySelector('span').textContent=connected?'실시간 연결':'다시 연결 중';}
-  if(window.codextown?.onVisibility) window.codextown.onVisibility(visible=>{
+  function setConnection(connected) {
+    ui.connected=connected;
+    if (demoMode) return;
+    $('connection-state').classList.toggle('offline',!connected);
+    $('connection-state').querySelector('span').textContent=connected?'실시간 연결':'다시 연결 중';
+  }
+  if(desktopAPI?.onVisibility) desktopAPI.onVisibility(visible=>{
     const wasHidden=window.townHidden;window.townHidden=!visible;
     if(!visible){cancelAnimationFrame(frameRequest);frameRequest=0;}
     if(visible&&wasHidden){refit();if(!frameRequest)frameRequest=requestAnimationFrame(tick);render();}
   });
+  $('demo-start').onclick=()=>location.replace('/?demo=1');
+  if (demoMode) {
+    document.querySelector('.brand small').textContent='예시 마을';
+    document.querySelector('.map-help').textContent='캐릭터를 눌러 예시 작업 보기';
+    $('connection-state').querySelector('span').textContent='데모 · 저장 안 함';
+    $('demo-guide').hidden=false;
+    $('demo-exit').hidden=false;
+    $('demo-exit').onclick=()=>location.replace('/');
+    const steps = [
+      ['작업 중', '메뉴 색상을 바꾸는 캐릭터를 찾아보세요.', '응답 요청 보기'],
+      ['응답 대기', '“메뉴를 초록색으로 바꿀까요?”', '예시 답변 보내기'],
+      ['작업 재개', '“네”라는 답을 받고 메뉴 작업을 이어갑니다.', '다시 보기'],
+    ];
+    let step = 0;
+    function showStep() {
+      const waiting = step === 1;
+      const [label, message, action] = steps[step];
+      $('demo-stage').textContent=`예시 ${step+1}/${steps.length} · ${label}`;
+      $('demo-message').textContent=message;
+      $('demo-next').textContent=action;
+      const now = Date.now()/1000;
+      applySessions({'예시 프로젝트':[
+        {sid:'menu',title:'메뉴 색상 바꾸기',role:'frontend',state:waiting?'waiting':'working',
+          needsInput:waiting,active:!waiting,lastTool:waiting?'request_user_input':'apply_patch',mtime:now},
+        {sid:'test',title:'검색 기능 테스트',role:'qa',state:'working',active:true,lastTool:'exec_command',mtime:now-1},
+      ]});
+    }
+    $('demo-next').onclick=()=>{step=(step+1)%steps.length;showStep();};
+    showStep();
+  }
   setInterval(()=>{if(!window.townHidden)render();},1000);
   render();
   const portraits=setInterval(()=>{if(!SHEETS.dungeon.img)return;drawPortrait($('brand-avatar'),'codextown-brand',false);lastList='';lastLeaders='';render();clearInterval(portraits);},150);

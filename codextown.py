@@ -402,11 +402,22 @@ class Usage:
             time.sleep(300)
 
 
-def main():
-    roots = [Path(p).expanduser() for p in os.environ.get('CODEXTOWN_ROOTS', str(CODEX_HOME / 'sessions')).split(os.pathsep) if p]
-    tailer = Tailer(roots)
-    tailer.seed()
-    usage = Usage(tailer)
+DEMO_HOME = """<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AgentTown · 데모 전용</title>
+<style>body{background:#122623;color:#e4efdf;text-align:center;margin:25vh 1em;font:16px/1.7 sans-serif}
+a{display:inline-block;background:#edc785;color:#122623;padding:.5em 1em;border-radius:8px;text-decoration:none}</style>
+<h1>AgentTown</h1><p>데모 전용 서버입니다. 실제 기록은 불러오지 않습니다.<br>
+서버를 종료하려면 터미널에서 Ctrl+C를 누르세요.</p><a href="/?demo=1">데모 다시 시작</a></html>"""
+
+
+def main(*, demo_only=False):
+    if not demo_only:
+        roots = [Path(p).expanduser() for p in os.environ.get('CODEXTOWN_ROOTS', str(CODEX_HOME / 'sessions')).split(os.pathsep) if p]
+        tailer = Tailer(roots)
+        tailer.seed()
+        usage = Usage(tailer)
+
     class Handler(town.Handler):
         def do_GET(self):
             # Reject DNS rebinding; no CORS, no transcript file endpoint.
@@ -420,6 +431,14 @@ def main():
                 return self._send(target.read_bytes(), ctype + '; charset=utf-8')
             if route == '/favicon.ico':
                 return self._send((town.ASSETS / 'town.png').read_bytes(), 'image/png')
+            if demo_only:
+                # Only serve the demo document and static assets. No session stream or account API.
+                if self.path == '/?demo=1' or route.startswith('/assets/'):
+                    return super().do_GET()
+                if route == '/':
+                    return self._send(DEMO_HOME.encode(), 'text/html; charset=utf-8')
+                self.send_error(404)
+                return
             if route == '/health':
                 return self._send(b'{"app":"codextown"}', 'application/json')
             if route == '/api/usage':
@@ -427,9 +446,12 @@ def main():
             return super().do_GET()
     server = town.ThreadingHTTPServer(('127.0.0.1', PORT), Handler)
     server.daemon_threads = True
-    threading.Thread(target=town.poll_loop, args=(tailer,), daemon=True).start()
-    threading.Thread(target=usage.loop, daemon=True).start()
     url = f'http://127.0.0.1:{PORT}/'
+    if demo_only:
+        url += '?demo=1'
+    else:
+        threading.Thread(target=town.poll_loop, args=(tailer,), daemon=True).start()
+        threading.Thread(target=usage.loop, daemon=True).start()
     print(f'AgentTown → {url}', flush=True)
     if '--no-browser' not in sys.argv:
         town.open_browser(url)

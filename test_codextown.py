@@ -5,7 +5,20 @@ from contextlib import closing
 from pathlib import Path
 from datetime import datetime, timezone
 from unittest.mock import patch
-from codextown import Tailer, usage_windows, auxiliary_session
+from codextown import Tailer, usage_windows, auxiliary_session, main
+
+class DemoTests(unittest.TestCase):
+    def test_demo_skips_session_and_account_services(self):
+        with (patch('codextown.Tailer') as tailer, patch('codextown.Usage') as usage,
+              patch('codextown.town.ThreadingHTTPServer') as server,
+              patch('codextown.town.open_browser') as browser,
+              patch('sys.argv', ['agenttown.py'])):
+            main(demo_only=True)
+            tailer.assert_not_called()
+            usage.assert_not_called()
+            server.return_value.serve_forever.assert_called_once()
+            self.assertTrue(browser.call_args.args[0].endswith('/?demo=1'))
+
 
 class CodexTests(unittest.TestCase):
     def setUp(self):
