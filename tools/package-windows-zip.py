@@ -1,6 +1,6 @@
 """Create a Windows install ZIP from official runtimes, on macOS or Windows.
 
-Pass the checksum-verified electron-v43.4.0-win32-x64.zip from @electron/get.
+Pass the win32-x64 archive from @electron/get after running npm ci in app/.
 No personal profiles, repository history or screenshots enter the archive.
 """
 import hashlib
@@ -76,6 +76,14 @@ GUIDE = '''AgentTown Windows 설치
 
 
 def package(electron_zip):
+    manifest = json.loads((ROOT / 'app/package.json').read_text(encoding='utf-8'))
+    version = manifest['devDependencies']['electron']
+    checksums = json.loads((ROOT / 'app/node_modules/electron/checksums.json').read_text(encoding='utf-8'))
+    expected = checksums[f'electron-v{version}-win32-x64.zip']
+    with open(electron_zip, 'rb') as source:
+        digest = hashlib.file_digest(source, 'sha256').hexdigest()
+    if digest != expected:
+        raise ValueError(f'Expected the official Electron {version} win32-x64 archive')
     OUTPUT.parent.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='codextown-windows-') as temporary:
         stage = Path(temporary)
@@ -109,7 +117,7 @@ def package(electron_zip):
         (bundle / '설치.cmd').write_bytes(INSTALL.replace('\n', '\r\n').encode('ascii'))
         (bundle / '설치 안내.txt').write_text(GUIDE, encoding='utf-8-sig')
         (bundle / 'runtime-sources.json').write_text(json.dumps({
-            'electron': {'version': '43.4.0', 'archiveSha256': hashlib.sha256(Path(electron_zip).read_bytes()).hexdigest()},
+            'electron': {'version': version, 'archiveSha256': digest},
             'python': {'url': PYTHON_URL, 'archiveSha256': hashlib.sha256(python_zip.read_bytes()).hexdigest()},
         }, indent=2), encoding='utf-8')
         with zipfile.ZipFile(OUTPUT, 'w', zipfile.ZIP_DEFLATED) as archive:

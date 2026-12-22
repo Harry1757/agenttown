@@ -27,15 +27,24 @@ AgentTown은 도트 마을에서 **Codex 데스크톱·명령줄 세션과 계�
 
 접속 주소: `http://127.0.0.1:8766`. Claude Code 모드의 기본 포트 8765와 다릅니다.
 
-개발·맥 앱 빌드:
+개발과 macOS 빌드에는 Node.js 22.12 이상과 Python 3.12를 사용합니다. 데모만 보려면 Python 3.12로 `python3.12 agenttown.py --demo`를 실행하세요.
 
 ```sh
 cd app
 npm ci
+npm ls --all
+npm audit
+npm audit --omit=dev
+node --test test-server-command.js test-notifications.js test-packaging.js
 npm start
-# 독립 실행 앱 생성
+# 앱을 완전히 종료한 뒤 앱 번들과 디스크 이미지 생성
 npm run dist:mac
+npm run dist:mac-dmg
 ```
+
+Electron은 앱에 포함되지만 npm에서는 개발 의존성으로 분류됩니다. 전체 검사로 Electron과 패키징 도구까지 확인하고, `--omit=dev` 결과는 실행용 의존성만 따로 비교합니다.
+
+`app/package.json`의 `overrides`는 빌드 도구가 요청하는 하위 패키지 중 취약하거나 지원이 끝난 버전을 교체합니다. 빌드 도구를 업데이트할 때는 잠금 파일과 함께 검토하고 위 검사 및 플랫폼별 빌드를 다시 실행하세요. `allowScripts`에는 Windows 설치 도구가 7-Zip 파일을 선택할 때 실행하는 스크립트만 허용했습니다. 대상은 `electron-winstaller` 5.4.0입니다.
 
 ## 표시하는 정보
 
@@ -118,11 +127,15 @@ node --test app/test-notifications.js
 `codex://` 작업 바로 열기는 미검증입니다. 알림 검증은 네이티브 표시 이벤트와 무음 설정 확인이며,
 Windows 배너 화면의 시각 검증이나 실제 소리 녹음 검증은 포함하지 않습니다.
 
-패키지를 다시 만들려면 `app` 폴더에서 `@electron/get`의 `downloadArtifact`로
-Electron 43.4.0 / win32 / x64 아카이브를 받고(체크섬 검증 포함), 저장소 루트에서 실행합니다.
+위 Windows 실기기 검증은 당시 버전에 해당합니다. 현재 ZIP은 `app/package.json`에 고정한 Electron 버전과 설치된 Electron의 공식 체크섬이 모두 맞아야 생성됩니다. 저장소 루트에서 아래 명령을 실행하세요.
 
 ```sh
-python3 tools/package-windows-zip.py /path/to/electron-v43.4.0-win32-x64.zip
+cd app
+npm ci
+node -e "require('@electron/get').downloadArtifact({version:require('./package.json').devDependencies.electron,artifactName:'electron',platform:'win32',arch:'x64'}).then(console.log)"
+cd ..
+# 위 명령이 출력한 ZIP 경로 사용
+python3.12 tools/package-windows-zip.py "/path/to/electron-v43.10.1-win32-x64.zip"
 ```
 
 공식 Python Windows 내장 런타임을 함께 넣습니다. 앱 소스·이미지·실행 엔진만 포함하며
@@ -143,7 +156,7 @@ Windows에서 직접 생성된 기록을 대상으로 하며 WSL 내부의 기�
 
 ### Windows에서 빌드
 
-빌드하는 PC에는 Python 3.12와 Node.js 22가 필요합니다. PowerShell에서 저장소 루트를 열고 실행합니다.
+빌드하는 PC에는 Python 3.12와 Node.js 22.12 이상이 필요합니다. PowerShell에서 저장소 루트를 열고 실행합니다.
 
 ```powershell
 python -m pip install PyInstaller==6.22.2
@@ -156,6 +169,8 @@ python tools/check-packaged-server.py app/dist/win-unpacked/resources/backend/co
 동봉 실행 엔진은 Windows에서 빌드해야 합니다. macOS의 Python 실행 파일을 넣어 배포하지 않습니다.
 
 ### GitHub에서 빌드
+
+`main`에 푸시하거나 변경 요청을 열면 대결 검사 두 개, 데스크톱 새 설치, 의존성 트리 검사, 전체·실행용 패키지 검사와 데스크톱 테스트가 실행됩니다.
 
 저장소의 Actions → **Windows installer** → **Run workflow**를 실행하면
 Windows에서 테스트와 빌드를 수행하고 실행 엔진의 서버·화면·이미지를 확인합니다.

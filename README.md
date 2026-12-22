@@ -200,7 +200,7 @@ python3.12 agenttown.py --provider claude
 | Canvas 2D | 마을 이동, 전투, 장비와 효과를 그립니다. 게임 진행과 실제 AI 실행은 별개입니다. |
 | Electron | 창·메뉴 막대·운영체제 알림과 작업 바로 열기를 연결합니다. |
 
-소스 실행과 아래 검증은 **Python 3.12 · Node.js 22**를 기준으로 합니다. macOS 기본 Python 3.9에서는 시간 측정 방식 차이로 Codex 기록 검사 일부가 실패하므로 Python 3.12를 선택하세요. Python 수집기는 표준 라이브러리를 사용하며, 데스크톱 의존성은 `app/package-lock.json`으로 고정합니다.
+소스 실행과 아래 검증은 **Python 3.12 · Node.js 22.12 이상**을 기준으로 합니다. macOS 기본 Python 3.9에서는 시간 측정 방식 차이로 Codex 기록 검사 일부가 실패하므로 Python 3.12를 선택하세요. Python 수집기는 표준 라이브러리를 사용하며, 데스크톱 의존성은 `app/package-lock.json`으로 고정합니다.
 
 ```sh
 # 저장소 루트: 로컬 기록 해석과 마을 동작 검증
@@ -209,10 +209,16 @@ python3.12 test_claudetown.py
 node test_town_scale.js
 node test_wander.js
 node test_travel.js
-node --test app/test-server-command.js app/test-notifications.js
+node test_duels.js
+node test_duel_combat.js
+
+# 데스크톱 의존성 설치와 검증
+npm --prefix app ci
+npm --prefix app audit
+npm --prefix app audit --omit=dev
+node --test app/test-server-command.js app/test-notifications.js app/test-packaging.js
 
 # 데스크톱 개발 실행
-npm --prefix app ci
 npm --prefix app start
 ```
 
