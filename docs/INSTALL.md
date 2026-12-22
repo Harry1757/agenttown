@@ -19,7 +19,9 @@ AgentTown은 도트 마을에서 **Codex 데스크톱·명령줄 세션과 계�
 Apple Silicon Mac에서는 [Mac 설치 안내](INSTALL-macOS.md)에 따라 Python 3.9 이상을 준비한 뒤 [정식 릴리스 ZIP](https://github.com/Harry1757/agenttown/releases/tag/v1.0.1)을 풀고 `AgentTown.app`을 여세요. macOS 12 이상이 필요합니다. 소스에서 직접 빌드한 앱에는 배포용 서명과 공증이 자동으로 적용되지 않습니다.
 창을 닫으면 메뉴 막대에 남습니다. 메뉴의 **종료**로 앱과 앱이 시작한 서버를 종료합니다.
 
-브라우저만으로 실행하려면:
+[Windows x64 설치 방법](#windows-x64-설치)도 아래에서 확인할 수 있습니다.
+
+브라우저에서 실행하려면 다음 명령을 사용하세요.
 
 ```sh
 ./launch.sh
@@ -104,11 +106,17 @@ node --test app/test-notifications.js
 
 `claudetown.py`는 기존 도구 분류·정적 파일·이벤트 전송 코드를 재사용하는 내부 모듈입니다. 공식 실행 진입점은 `agenttown.py`이며 기본값은 Codex 모드입니다. macOS Apple Silicon과 Windows 11 Pro x64에서 앱 실행을 검증했습니다. Windows ZIP 설치 검증 범위는 아래에 정리했습니다. 별도 NSIS EXE 설치 파일의 빌드·설치는 이 검증에 포함되지 않습니다.
 
-## Windows ZIP 설치 (GitHub 없이 전달)
+## Windows x64 설치
 
-`downloads/AgentTown-Windows-x64.zip`을 그대로 전달합니다. 받는 사람은 전체 압축을 풀고
-`설치.cmd`를 더블클릭하면 됩니다. 현재 사용자 폴더에 설치되고 바탕화면·시작 메뉴에
-바로가기가 생깁니다. Node.js와 Python은 별도로 설치하지 않습니다.
+1. [Windows 설치 ZIP](https://github.com/Harry1757/agenttown/releases/download/v1.0.1/AgentTown-Windows-x64.zip)을 받으세요. GitHub의 `Source code (zip)`은 개발용 소스입니다.
+2. 압축을 모두 푼 뒤 `AgentTown-Windows` 폴더에서 `설치.cmd`를 실행하세요. 현재 사용자 폴더에 앱을 설치하고 바탕화면과 시작 메뉴에 바로가기를 만듭니다. Python과 Node.js는 별도로 설치하지 않아도 됩니다.
+3. 앱이 열리면 빈 마을에서 **데모 시작**을 누르세요. 평소 Codex를 쓰는 PC에서는 실제 작업 기록이 나타날 수 있습니다. 실제 기록을 읽지 않고 데모만 보려면 Python 3.12로 소스 폴더에서 `py -3.12 agenttown.py --demo`를 실행하세요.
+
+이 ZIP의 설치 스크립트에는 별도의 게시자 서명이 없습니다. 다운로드 폴더의 PowerShell에서 `Get-FileHash .\AgentTown-Windows-x64.zip -Algorithm SHA256`을 실행해 [공개한 해시](https://github.com/Harry1757/agenttown/releases/download/v1.0.1/AgentTown-Windows-x64.zip.sha256)와 비교할 수 있습니다.
+
+[Windows 자동 검사](https://github.com/Harry1757/agenttown/actions/runs/50997732707)에서 1.0.1 ZIP을 풀고 설치 스크립트를 실행했습니다. 바로가기 두 개, 앱 프로세스, 내장 Python 서버, 데모 페이지와 이미지 응답을 확인했습니다. 일반 PC에서의 알림 표시와 실제 계정 연동은 이번 검사에 포함하지 않았습니다.
+
+### 이전 버전의 Windows 실기기 검증
 
 2026-09-15 Windows 11 Pro x64에서 WSL 없이 **AgentTown 이름의 설치본**을 검증했습니다.
 이전 버전 또는 현재 AgentTown이 실행 중이면 설치가 중단되고 종료 안내가 나옵니다.
@@ -129,7 +137,9 @@ node --test app/test-notifications.js
 `codex://` 작업 바로 열기는 미검증입니다. 알림 검증은 네이티브 표시 이벤트와 무음 설정 확인이며,
 Windows 배너 화면의 시각 검증이나 실제 소리 녹음 검증은 포함하지 않습니다.
 
-위 Windows 실기기 검증은 당시 버전에 해당합니다. 현재 ZIP은 `app/package.json`에 고정한 Electron 버전과 설치된 Electron의 공식 체크섬이 모두 맞아야 생성됩니다. 저장소 루트에서 아래 명령을 실행하세요.
+### Windows ZIP 직접 만들기
+
+현재 ZIP은 `app/package.json`에 고정한 Electron 버전과 설치된 Electron의 공식 체크섬이 모두 맞아야 생성됩니다. 저장소 루트에서 아래 명령을 실행하세요.
 
 ```sh
 cd app
