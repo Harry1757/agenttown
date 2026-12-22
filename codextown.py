@@ -452,7 +452,7 @@ def main(*, demo_only=False):
     else:
         threading.Thread(target=town.poll_loop, args=(tailer,), daemon=True).start()
         threading.Thread(target=usage.loop, daemon=True).start()
-    print(f'AgentTown → {url}', flush=True)
+    print(f'AgentTown -> {url}', flush=True)
     if '--no-browser' not in sys.argv:
         town.open_browser(url)
     try:
