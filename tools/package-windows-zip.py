@@ -125,7 +125,8 @@ def package(electron_zip):
                 if item.is_file():
                     archive.write(item, item.relative_to(stage))
     digest = hashlib.sha256(OUTPUT.read_bytes()).hexdigest()
-    OUTPUT.with_suffix('.zip.sha256').write_text(f'{digest}  {OUTPUT.name}\n', encoding='ascii')
+    # Keep LF even on Windows so shasum -c reads the exact archive name.
+    OUTPUT.with_suffix('.zip.sha256').write_bytes(f'{digest}  {OUTPUT.name}\n'.encode('ascii'))
     print(f'{OUTPUT} ({OUTPUT.stat().st_size / 1024**2:.1f} MB)')
 
 
