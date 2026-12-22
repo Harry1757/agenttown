@@ -105,7 +105,7 @@ def package(electron_zip):
             shutil.copy2(ROOT / name, server / name)
         shutil.copytree(ROOT / 'assets', server / 'assets')
         (payload / 'package.json').write_text(json.dumps({
-            'name': 'codextown-app', 'productName': 'AgentTown', 'version': '1.0.0', 'main': 'src/main.js'
+            'name': 'codextown-app', 'productName': 'AgentTown', 'version': manifest['version'], 'main': 'src/main.js'
         }), encoding='utf-8')
         python_zip = stage / 'python.zip'
         with urllib.request.urlopen(PYTHON_URL, timeout=60) as response:

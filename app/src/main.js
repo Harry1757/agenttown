@@ -63,7 +63,8 @@ async function startServer() {
     }
     child.kill();
   }
-  throw new Error(`Python 3 서버를 시작하지 못했습니다.\n${problem}`);
+  const hint = process.platform === 'darwin' ? 'Python 3.9 이상이 필요합니다. python.org에서 Python 3.12를 설치한 뒤 다시 실행해 주세요.' : '';
+  throw new Error(`Python 서버를 시작하지 못했습니다. ${hint}\n${problem}`);
 }
 function show() { if (win) { win.show(); win.focus(); } }
 async function focusSession(sid) {

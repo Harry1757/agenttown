@@ -19,7 +19,11 @@ function serverCommands({ platform, resourcesPath, dir, env, exists }) {
     if (exists(python)) return [{ binary: python, args: [script, '--no-browser'] }];
   }
   if (env.CODEXTOWN_PYTHON) candidates.push({ binary: env.CODEXTOWN_PYTHON, args: [script, '--no-browser'] });
-  const binaries = platform === 'win32' ? ['python', 'python3'] : ['/opt/homebrew/bin/python3', '/usr/local/bin/python3', '/usr/bin/python3', 'python3'];
+  const binaries = platform === 'win32' ? ['python', 'python3'] : [
+    '/opt/homebrew/bin/python3', '/usr/local/bin/python3',
+    '/Library/Frameworks/Python.framework/Versions/Current/bin/python3',
+    '/opt/homebrew/opt/python@3.12/bin/python3.12', '/usr/bin/python3', 'python3',
+  ];
   for (const binary of binaries) candidates.push({ binary, args: [script, '--no-browser'] });
   if (platform === 'win32') candidates.push({ binary: 'py', args: ['-3', script, '--no-browser'] });
   return candidates;

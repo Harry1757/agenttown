@@ -165,6 +165,18 @@ class CodexTests(unittest.TestCase):
         self.t._index_at = 0
         self.assertEqual(self.t.sessions(),{})
 
+    def test_first_index_read_does_not_wait_for_clock_to_reach_five_seconds(self):
+        index = self.root / 'session_index.jsonl'
+        index.write_text(json.dumps({'id': 'sid', 'thread_name': 'first'}), encoding='utf-8')
+        with patch('codextown.time.monotonic', side_effect=[0.1, 1.0, 5.2]):
+            self.t._refresh_index()
+            self.assertEqual(self.t._index['sid']['title'], 'first')
+            index.write_text('', encoding='utf-8')
+            self.t._refresh_index()
+            self.assertIn('sid', self.t._index)
+            self.t._refresh_index()
+            self.assertEqual(self.t._index, {})
+
     def test_index_connections_close_after_read_and_schema_error(self):
         import sqlite3
         database = self.root / 'state_5.sqlite'

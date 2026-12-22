@@ -101,9 +101,10 @@ class Tailer(town.Tailer):
                 yield from root.rglob('*.jsonl')
 
     def _refresh_index(self):
-        if time.monotonic() - self._index_at < 5:
+        now = time.monotonic()
+        if self._index_at and now - self._index_at < 5:
             return
-        self._index_at = time.monotonic()
+        self._index_at = now
         index = {}
         try:
             for line in (self.codex_home / 'session_index.jsonl').read_text(encoding='utf-8').splitlines():

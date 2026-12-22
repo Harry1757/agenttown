@@ -19,6 +19,10 @@ test('Windows source launch supports Python launcher and paths containing spaces
 test('Mac retains existing interpreter discovery', () => {
   const commands = serverCommands({ ...base, platform: 'darwin' });
   assert.equal(commands[0].binary, '/opt/homebrew/bin/python3');
+  const binaries = commands.map(c => c.binary);
+  for (const python of ['/Library/Frameworks/Python.framework/Versions/Current/bin/python3', '/opt/homebrew/opt/python@3.12/bin/python3.12']) {
+    assert.ok(binaries.includes(python) && binaries.indexOf(python) < binaries.indexOf('/usr/bin/python3'));
+  }
   assert.equal(commands.at(-1).binary, 'python3');
 });
 

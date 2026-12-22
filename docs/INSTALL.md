@@ -16,7 +16,7 @@ AgentTown은 도트 마을에서 **Codex 데스크톱·명령줄 세션과 계�
 
 ## 실행
 
-맥에서는 `/Applications/AgentTown.app`을 열거나 저장소의 `AgentTown.command`를 더블클릭합니다.
+Apple Silicon Mac에서는 [Mac 설치 안내](INSTALL-macOS.md)에 따라 Python 3.9 이상을 준비한 뒤 [정식 릴리스 ZIP](https://github.com/Harry1757/agenttown/releases/tag/v1.0.1)을 풀고 `AgentTown.app`을 여세요. macOS 12 이상이 필요합니다. 소스에서 직접 빌드한 앱에는 배포용 서명과 공증이 자동으로 적용되지 않습니다.
 창을 닫으면 메뉴 막대에 남습니다. 메뉴의 **종료**로 앱과 앱이 시작한 서버를 종료합니다.
 
 브라우저만으로 실행하려면:
@@ -145,7 +145,7 @@ python3.12 tools/package-windows-zip.py "/path/to/electron-v43.10.1-win32-x64.zi
 
 ## Windows EXE 설치 파일 (추가 빌드 방법)
 
-Windows x64용 `AgentTown-1.0.0-Windows-x64-Setup.exe`를 만드는 구성이 포함되어 있습니다.
+Windows x64용 `AgentTown-1.0.1-Windows-x64-Setup.exe`를 만드는 구성이 포함되어 있습니다.
 설치 파일에는 Python 실행 엔진이 들어가므로, 받는 사람은 Python이나 Node.js를 따로 설치할 필요가 없습니다.
 받는 사람의 PC에 Codex 사용 기록이 있어야 캐릭터가 표시됩니다. 기본 위치는 `%USERPROFILE%\.codex`입니다.
 Windows에서 직접 생성된 기록을 대상으로 하며 WSL 내부의 기록은 자동으로 찾지 않습니다.

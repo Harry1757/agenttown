@@ -9,7 +9,7 @@
 
 **실시간 세션 · 무음 알림 · 던전 전투 · 장비와 펫 · 공동 토벌**
 
-[로그인 없이 데모 시작](#로그인-없이-데모-시작) · [화면 둘러보기](#작업이-모이는-작은-마을) · [전투와 기술](#확대-화면으로-보는-전투) · [설치하기](#시작하기) · [자세한 실행 안내](docs/INSTALL.md)
+[Mac 앱 다운로드](https://github.com/Harry1757/agenttown/releases/tag/v1.0.1) · [로그인 없이 데모 시작](#로그인-없이-데모-시작) · [화면 둘러보기](#작업이-모이는-작은-마을) · [전투와 기술](#확대-화면으로-보는-전투) · [설치하기](#시작하기) · [자세한 실행 안내](docs/INSTALL.md)
 
 </div>
 
@@ -19,7 +19,9 @@
 
 ## 로그인 없이 데모 시작
 
-빈 마을을 열었다면 가운데 **데모 시작**을 누르세요. 처음 내려받았다면 ZIP을 풀거나 저장소를 복제한 뒤, `agenttown.py`가 있는 폴더에서 Python 3.12로 실행하세요. Codex 설치나 계정이 필요 없습니다.
+[Apple Silicon Mac용 앱](docs/INSTALL-macOS.md)을 열고 빈 마을 가운데 **데모 시작**을 누르세요. Codex 설치나 계정이 필요 없습니다.
+
+소스 코드로 체험하려면 소스 ZIP을 풀거나 저장소를 복제한 뒤, `agenttown.py`가 있는 폴더에서 실행하세요.
 
 ```sh
 python3.12 agenttown.py --demo
@@ -159,11 +161,11 @@ Windows에서는 `py -3.12 agenttown.py --demo`를 사용하세요. 브라우저
 
 | 환경 | 실행 방법 |
 | --- | --- |
-| macOS 앱 | 전달받거나 직접 빌드한 `AgentTown.app` 실행. 창을 닫으면 메뉴 막대에 남습니다. |
+| macOS 앱 | [설치 안내](docs/INSTALL-macOS.md) · Apple Silicon, macOS 12 이상, Python 3.9 이상 별도 설치. ZIP을 풀고 `AgentTown.app`을 실행하세요. |
 | Windows ZIP | `AgentTown-Windows-x64.zip` 전체 압축 해제 → `설치.cmd` 실행. Python·Node.js 별도 설치 없이 사용합니다. |
 | 소스에서 실행 | Python 3.12 환경에서 저장소 루트의 `./launch.sh` 실행 → `http://127.0.0.1:8766` 접속. |
 
-**설치 파일은 소스 저장소에 포함되어 있지 않습니다.** 패키지 생성, Windows EXE 빌드, 환경 변수와 플랫폼별 검증 범위는 [설치·실행 안내](docs/INSTALL.md)에 정리했습니다.
+Mac 앱은 [GitHub 릴리스](https://github.com/Harry1757/agenttown/releases/tag/v1.0.1)에서 받으세요. 패키지 생성, Windows EXE 빌드, 환경 변수와 플랫폼별 검증 범위는 [설치·실행 안내](docs/INSTALL.md)에 정리했습니다.
 
 ```sh
 git clone https://github.com/Harry1757/agenttown.git
@@ -200,7 +202,7 @@ python3.12 agenttown.py --provider claude
 | Canvas 2D | 마을 이동, 전투, 장비와 효과를 그립니다. 게임 진행과 실제 AI 실행은 별개입니다. |
 | Electron | 창·메뉴 막대·운영체제 알림과 작업 바로 열기를 연결합니다. |
 
-소스 실행과 아래 검증은 **Python 3.12 · Node.js 22.12 이상**을 기준으로 합니다. macOS 기본 Python 3.9에서는 시간 측정 방식 차이로 Codex 기록 검사 일부가 실패하므로 Python 3.12를 선택하세요. Python 수집기는 표준 라이브러리를 사용하며, 데스크톱 의존성은 `app/package-lock.json`으로 고정합니다.
+소스 실행과 아래 검증은 **Python 3.12 · Node.js 22.12 이상**을 기준으로 합니다. macOS에서 Python 3.9.6, 3.12.14, 3.13.15로 수집기 검사도 통과했습니다. Python 수집기는 표준 라이브러리를 사용하며, 데스크톱 의존성은 `app/package-lock.json`으로 고정합니다.
 
 ```sh
 # 저장소 루트: 로컬 기록 해석과 마을 동작 검증
