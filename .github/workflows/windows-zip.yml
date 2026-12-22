@@ -1,0 +1,77 @@
+name: Verify Windows ZIP
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  portable:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+          architecture: x64
+      - run: npm ci
+        working-directory: app
+      - name: Build the portable ZIP with the pinned Electron runtime
+        shell: pwsh
+        run: |
+          Push-Location app
+          $electron = node -e "require('@electron/get').downloadArtifact({version:require('./package.json').devDependencies.electron,artifactName:'electron',platform:'win32',arch:'x64'}).then(console.log)"
+          if ($LASTEXITCODE -ne 0) { throw "Electron download failed" }
+          Pop-Location
+          python tools/package-windows-zip.py "$electron"
+      - name: Install from the extracted ZIP and check the running app
+        shell: pwsh
+        timeout-minutes: 4
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $zip = 'downloads/AgentTown-Windows-x64.zip'
+          $expected = ((Get-Content "$zip.sha256") -split ' ')[0]
+          if ((Get-FileHash $zip -Algorithm SHA256).Hash -ne $expected) { throw "Checksum mismatch" }
+          $stage = Join-Path $env:RUNNER_TEMP 'AgentTown test'
+          Expand-Archive $zip -DestinationPath $stage
+          $env:CODEX_HOME = Join-Path $stage 'empty-profile'
+          $env:CODEXTOWN_PORT = '18766'
+          Push-Location "$stage/AgentTown-Windows"
+          cmd.exe /d /c '.\설치.cmd'
+          if ($LASTEXITCODE -ne 0) { throw "Install failed" }
+          Pop-Location
+          $installed = Join-Path $env:LOCALAPPDATA 'Programs/AgentTown'
+          $exe = Join-Path $installed 'AgentTown.exe'
+          foreach ($place in 'Desktop','Programs') {
+            $link = Join-Path ([Environment]::GetFolderPath($place)) 'AgentTown.lnk'
+            if (!(Test-Path $link)) { throw "Missing shortcut $place" }
+          }
+          $base = "http://127.0.0.1:$env:CODEXTOWN_PORT"
+          for ($i = 0; $i -lt 45; $i++) {
+            try {
+              if ((Invoke-RestMethod "$base/health" -TimeoutSec 2).app -eq 'codextown') { break }
+            } catch {}
+            Start-Sleep 1
+          }
+          if ($i -eq 45) { throw "AgentTown did not start" }
+          if (!(Get-Process AgentTown | Where-Object { $_.Path -eq $exe })) { throw "App not running" }
+          $python = Join-Path $installed 'resources/python/python.exe'
+          if (!(Get-Process python | Where-Object { $_.Path -eq $python })) { throw "Bundled Python not running" }
+          foreach ($route in '/?demo=1','/town-ui.js','/assets/dungeon.png') {
+            $r = Invoke-WebRequest "$base$route" -TimeoutSec 5
+            if (!$r.RawContentLength) { throw "Empty content $route" }
+          }
+          Start-Process $exe -ArgumentList '--quit' -Wait
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Verified-Windows-ZIP
+          path: |
+            downloads/AgentTown-Windows-x64.zip
+            downloads/AgentTown-Windows-x64.zip.sha256
+          if-no-files-found: error
+          retention-days: 7
