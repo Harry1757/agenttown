@@ -2,14 +2,20 @@
 
 # AgentTown
 
-### 코딩하는 동안, 작은 마을에서는 모험이 시작됩니다.
+**여러 AI 코딩 작업을 한눈에 확인하세요.**
 
-**AI 에이전트의 작업을 도트 캐릭터로 만나는 로컬 작업실.**<br>
-문을 열고 출근하고, 몬스터와 싸우고, 가끔은 작은 주민이 전설의 검을 뽑습니다.
+작업마다 도트 캐릭터가 하나씩 생깁니다.<br>
+내 답변을 기다리는 캐릭터는 라운지에 모이고<br>
+작업 목록에는 **내 응답 필요**가 표시됩니다.
 
-**실시간 세션 · 무음 알림 · 던전 전투 · 장비와 펫 · 공동 토벌**
+[Mac 앱 다운로드](https://github.com/Harry1757/agenttown/releases/download/v1.0.1/AgentTown-1.0.1-macOS-arm64.zip) · [Windows x64 다운로드](https://github.com/Harry1757/agenttown/releases/download/v1.0.1/AgentTown-Windows-x64.zip)
 
-[Mac 앱 다운로드](https://github.com/Harry1757/agenttown/releases/download/v1.0.1/AgentTown-1.0.1-macOS-arm64.zip) · [Windows x64 다운로드](https://github.com/Harry1757/agenttown/releases/download/v1.0.1/AgentTown-Windows-x64.zip) · [로그인 없이 데모 시작](#로그인-없이-데모-시작) · [화면 둘러보기](#작업이-모이는-작은-마을) · [전투와 기술](#확대-화면으로-보는-전투) · [설치하기](#시작하기) · [자세한 실행 안내](docs/INSTALL.md)
+**Mac** · Apple Silicon, macOS 12 이상<br>
+[Python 3.9 이상 별도 설치](docs/INSTALL-macOS.md)<br>
+**Windows x64** · Python 포함
+
+[데모 시작](#로그인-없이-데모-시작) · [화면 둘러보기](#작업이-모이는-작은-마을) · [전투와 기술](#확대-화면으로-보는-전투)<br>
+[설치하기](#시작하기) · [자세한 실행 안내](docs/INSTALL.md)
 
 </div>
 
@@ -19,9 +25,11 @@
 
 ## 로그인 없이 데모 시작
 
-[Apple Silicon Mac용 앱](docs/INSTALL-macOS.md)이나 [Windows x64용 앱](docs/INSTALL.md#windows-x64-설치)을 열고 빈 마을 가운데 **데모 시작**을 누르세요. Codex 설치나 계정이 필요 없습니다.
+[Mac 앱](docs/INSTALL-macOS.md)이나 [Windows 앱](docs/INSTALL.md#windows-x64-설치)을 열고 빈 마을 가운데 **데모 시작**을 누르세요. Codex 설치나 계정이 필요 없습니다.
 
-소스 코드로 체험하려면 소스 ZIP을 풀거나 저장소를 복제한 뒤, `agenttown.py`가 있는 폴더에서 실행하세요.
+기존 Codex 작업이 보이면 **데모 시작** 버튼이 나타나지 않습니다. 이때는 소스에서 데모를 실행하세요. 아래 명령은 실제 작업 기록을 읽지 않습니다.
+
+소스 ZIP을 풀거나 저장소를 복제한 뒤 `agenttown.py`가 있는 폴더에서 실행하세요.
 
 ```sh
 python3.12 agenttown.py --demo
@@ -159,11 +167,9 @@ Windows에서 소스로 실행할 때는 Python 3.12를 설치하고 `py -3.12 a
 
 **기본 데스크톱 앱은 Codex의 로컬 작업 기록이 있는 PC**에서 사용합니다. Claude Code 기록용 모듈도 포함되어 있으며, 별도 실행 방법은 아래 안내를 참고하세요. 일반 ChatGPT 웹 대화를 읽는 앱은 아닙니다.
 
-| 환경 | 실행 방법 |
-| --- | --- |
-| macOS 앱 | [설치 안내](docs/INSTALL-macOS.md) · Apple Silicon, macOS 12 이상, Python 3.9 이상 별도 설치. ZIP을 풀고 `AgentTown.app`을 실행하세요. |
-| Windows x64 | [설치 ZIP](https://github.com/Harry1757/agenttown/releases/download/v1.0.1/AgentTown-Windows-x64.zip)을 모두 풀고 `AgentTown-Windows` 폴더에서 `설치.cmd`를 실행하세요. Python과 Node.js를 따로 설치할 필요가 없습니다. |
-| 소스에서 실행 | Python 3.12 환경에서 저장소 루트의 `./launch.sh` 실행 → `http://127.0.0.1:8766` 접속. |
+- **macOS 앱** · [설치 안내](docs/INSTALL-macOS.md) · Apple Silicon, macOS 12 이상, Python 3.9 이상 별도 설치. ZIP을 풀고 `AgentTown.app`을 실행하세요.
+- **Windows x64** · [설치 ZIP](https://github.com/Harry1757/agenttown/releases/download/v1.0.1/AgentTown-Windows-x64.zip)을 모두 풀고 `AgentTown-Windows` 폴더에서 `설치.cmd`를 실행하세요. Python과 Node.js를 따로 설치할 필요가 없습니다.
+- **소스에서 실행** · Python 3.12 환경에서 저장소 루트의 `./launch.sh` 실행 → `http://127.0.0.1:8766` 접속.
 
 [GitHub 릴리스](https://github.com/Harry1757/agenttown/releases/tag/v1.0.1)에서 운영체제별 설치 ZIP과 파일 해시를 받을 수 있습니다. GitHub가 자동으로 제공하는 `Source code (zip)`에는 설치 파일이 없습니다. 패키지 생성, Windows EXE 빌드, 환경 변수와 플랫폼별 검증 범위는 [설치·실행 안내](docs/INSTALL.md)에 정리했습니다.
 
