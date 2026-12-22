@@ -74,7 +74,14 @@ env.roomDuels.clear();env.window.townUI.motionReduced=false;
 env.roomDuels.add({start:0});assert.equal(env.selectFeaturedDuel(25000),null,'no stale encounter after backgrounding');
 console.log('Spotlight: stable focus, simultaneous encounters, cancellation, reduced motion and stale encounters pass');
 
-env.roomDuels.clear();env.window.townAdventure={busy:()=>false,resting:()=>false};env.nextDuelCheck=Infinity;
+// Use the real timing and recoil helpers, but leave resolveDuel out to test the fallback timeline.
+const element=()=>({style:{},setAttribute(){},append(){},querySelector:element,querySelectorAll:()=>[]});
+const adventureEnv={window:{},avatars:{},performance:env.performance,
+  document:{createElement:element,head:element(),getElementById:element}};
+vm.runInNewContext(fs.readFileSync(`${__dirname}/town-adventure.js`,'utf8'),adventureEnv);
+const {combatTime,impactScale}=adventureEnv.window.townAdventure;
+env.roomDuels.clear();env.nextDuelCheck=Infinity;
+env.window.townAdventure={busy:()=>false,resting:()=>false,combatTime,impactScale};
 for(const v of [a,b]){v.duel=null;env.resetDuelVisit(v);v.y=4.5;}a.x=2.5;b.x=4.5;a.h=1;b.h=2;
 env.Math.random=()=>.199;assert.ok(env.beginDuel(a,b,30000));assert.equal(a.duel.legendary,a);assert.equal(a.duel.winner,a,'20% legendary guarantees smaller winner');
 const special=a.duel;env.stepDuels(33000);assert.equal(special.frame.result,0,'charge delays the result');env.stepDuels(36700);assert.ok(special.awarded);env.stepDuels(37700);assert.equal(a.duel,null);

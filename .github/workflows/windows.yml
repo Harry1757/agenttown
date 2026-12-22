@@ -1,10 +1,25 @@
 name: Windows installer
 on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
+  duels:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node test_duels.js
+      - run: node test_duel_combat.js
   build:
+    if: github.event_name == 'workflow_dispatch'
+    needs: duels
     runs-on: windows-latest
     timeout-minutes: 25
     steps:
