@@ -1,11 +1,7 @@
 'use strict';
 
-// 서버 파일(claudetown.py + 화면 + 타일시트)을 app/server/ 로 복사한다.
-//
-// 앱이 저장소 경로를 알 필요가 없게 하려는 것이다. 예전에는 main.js 가
-// "WSL 의 ~/projects/claudetown" 을 전제로 launch.sh 를 불렀는데, 남에게 넘기는
-// 순간 그 전제가 깨진다. 이제 앱 폴더 안에 서버를 같이 담고, main.js 는
-// app/server 가 있으면 그걸, 없으면(개발 중) 저장소 루트를 쓴다.
+// 빌드할 서버와 화면 파일을 app/server에 모은다. Python이 직접 읽을 수 있도록
+// 패키지에서는 app.asar.unpacked/server에 담고, 개발 중에는 저장소 루트를 사용한다.
 
 const fs = require('node:fs');
 const path = require('node:path');

@@ -1,6 +1,13 @@
 'use strict';
 const path = require('node:path');
 
+// Python needs a physical working directory. The portable ZIP uses resources/app.
+function serverDirectory(appPath, isPackaged) {
+  if (!isPackaged) return path.resolve(appPath, '..');
+  const root = appPath.endsWith('.asar') ? appPath + '.unpacked' : appPath;
+  return path.join(root, 'server');
+}
+
 // Each candidate is an executable plus arguments, never a shell command.
 function serverCommands({ platform, resourcesPath, dir, env, exists }) {
   const script = path.join(dir, 'codextown.py');
@@ -17,4 +24,4 @@ function serverCommands({ platform, resourcesPath, dir, env, exists }) {
   if (platform === 'win32') candidates.push({ binary: 'py', args: ['-3', script, '--no-browser'] });
   return candidates;
 }
-module.exports = { serverCommands };
+module.exports = { serverCommands, serverDirectory };

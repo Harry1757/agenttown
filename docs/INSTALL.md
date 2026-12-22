@@ -46,6 +46,8 @@ Electron은 앱에 포함되지만 npm에서는 개발 의존성으로 분류됩
 
 `app/package.json`의 `overrides`는 빌드 도구가 요청하는 하위 패키지 중 취약하거나 지원이 끝난 버전을 교체합니다. 빌드 도구를 업데이트할 때는 잠금 파일과 함께 검토하고 위 검사 및 플랫폼별 빌드를 다시 실행하세요. `allowScripts`에는 Windows 설치 도구가 7-Zip 파일을 선택할 때 실행하는 스크립트만 허용했습니다. 대상은 `electron-winstaller` 5.4.0입니다.
 
+개발 실행은 저장소 루트의 서버를 사용합니다. macOS 앱과 Windows 설치판은 Electron 코드와 아이콘을 `app.asar`에 묶고, Python이 직접 읽는 파일은 `app.asar.unpacked/server`에 둡니다. Windows 설치판은 `resources/backend`의 실행 파일을 먼저 사용합니다. 별도로 만드는 Windows ZIP은 기존 `resources/app/server`와 `resources/python` 경로를 사용합니다.
+
 ## 표시하는 정보
 
 - Codex 작업별 캐릭터, 프로젝트·작업 제목·사용 모델, 작업 중/응답 대기/완료

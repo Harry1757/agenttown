@@ -4,7 +4,7 @@ const { spawn } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 const http = require('node:http');
-const { serverCommands } = require('./server-command');
+const { serverCommands, serverDirectory } = require('./server-command');
 const PORT = Number(process.env.CODEXTOWN_PORT || 8766);
 const URL = `http://127.0.0.1:${PORT}`;
 const ASSETS = path.join(__dirname, '..', 'assets');
@@ -39,15 +39,14 @@ function health() {
 }
 async function startServer() {
   if (await health()) return;
-  const packaged = path.join(__dirname, '..', 'server');
-  const dir = fs.existsSync(path.join(packaged, 'codextown.py')) ? packaged : path.resolve(__dirname, '../..');
+  const dir = serverDirectory(app.getAppPath(), app.isPackaged);
   const candidates = serverCommands({ platform: process.platform, resourcesPath: process.resourcesPath || '',
     dir, env: process.env, exists: fs.existsSync });
   let problem = '';
   for (const { binary, args } of candidates) {
     let failed = false;
     server = spawn(binary, args, {
-      cwd: dir, env: { ...process.env, PYTHONUNBUFFERED: '1', PYTHONUTF8: '1' }, stdio: ['ignore', 'ignore', 'pipe'], windowsHide: true,
+      cwd: dir, env: { ...process.env, PYTHONUNBUFFERED: '1', PYTHONUTF8: '1', PYTHONDONTWRITEBYTECODE: '1' }, stdio: ['ignore', 'ignore', 'pipe'], windowsHide: true,
     });
     const child = server;
     child.on('error', err => { failed = true; problem = err.message; });

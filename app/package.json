@@ -1,6 +1,7 @@
 {
   "name": "codextown-app",
   "version": "1.0.0",
+  "author": "Harry1757",
   "description": "AI 에이전트의 작업을 도트 마을로 보는 로컬 데스크톱 앱",
   "main": "src/main.js",
   "scripts": {
@@ -39,7 +40,10 @@
     "directories": {
       "output": "dist"
     },
-    "asar": false,
+    "asar": true,
+    "asarUnpack": [
+      "server/**"
+    ],
     "files": [
       "src/**",
       "server/**",

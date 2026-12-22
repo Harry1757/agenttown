@@ -59,6 +59,12 @@ jobs:
       - run: node test_wander.js
       - run: npm run dist:win
         working-directory: app
+      - name: Verify Electron archive and external server directory
+        shell: pwsh
+        run: |
+          foreach ($file in 'app.asar', 'app.asar.unpacked/server/codextown.py', 'app.asar.unpacked/server/town.html') {
+            if (!(Test-Path "app/dist/win-unpacked/resources/$file" -PathType Leaf)) { throw "Missing $file" }
+          }
       - name: Check packaged server with an empty local profile
         run: python tools/check-packaged-server.py app/dist/win-unpacked/resources/backend/codextown-server.exe
       - name: Checksums
