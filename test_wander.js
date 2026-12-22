@@ -8,7 +8,7 @@
 const fs = require('node:fs');
 const assert = require('node:assert');
 
-const html = fs.readFileSync(`${__dirname}/town.html`, 'utf8');
+const html = fs.readFileSync(`${__dirname}/town.html`, 'utf8').replace(/\r\n/g, '\n');
 const grab = (re, what) => {
   const m = html.match(re);
   assert.ok(m, `town.html 에서 ${what} 를 못 찾았다 — 테스트가 낡았다`);
